@@ -1,44 +1,28 @@
-# Dashboard Power BI — conciliação de faturamento
+# O mesmo problema do SQL, agora em painel
 
-Projeto de portfólio em Power BI sobre o mesmo cenário do projeto
-[conciliacao-sql](https://github.com/Jubit0/conciliacao-sql): uma clínica
-fictícia que realizou **240 atendimentos** (jan–jun/2026) e precisa enxergar
-quanto foi cobrado, quanto ficou sem faturar e quanto foi glosado.
-
-> Dados 100% sintéticos. Nenhum dado real de paciente, empresa ou convênio.
+No projeto [conciliacao-sql](https://github.com/Jubit0/conciliacao-sql) eu respondi, com consultas, onde o faturamento de uma clínica fictícia vazava. Consulta responde pergunta pontual; gestor quer olhar todo mês sem pedir relatório. Este repositório é a versão em Power BI do mesmo cenário: os dados, o modelo e as medidas prontos para montar o painel.
 
 ![Prévia do dashboard](imagens/dashboard.png)
 
-## O que o dashboard mostra
+## O que o painel precisa mostrar (e por quê)
 
-- **KPIs:** 240 atendimentos · R$ 47.291 realizados · taxa de cobrança de 92,5% · R$ 2.194 não faturados (10 itens) · R$ 1.602 em glosas (8)
-- **Realizado × cobrado por mês** — onde a recuperação cai
-- **Receita por procedimento** — ultrassonografia lidera, com 22% do total
-- Segmentações por mês, procedimento e status da cobrança
+Não comecei pelo gráfico bonito, comecei pelas perguntas de quem fecha o mês:
 
-## O que tem neste repositório
+1. **Quanto realizamos e quanto recuperamos?** — cartões de realizados, valor e taxa de cobrança (92,5%)
+2. **Onde está vazando?** — não faturado (10 itens, R$ 2.194) e glosas (8, R$ 1.602) em destaque, porque são os dois números que viram ação
+3. **O vazamento é de um mês específico ou é constante?** — realizado × cobrado mês a mês
+4. **Qual procedimento sustenta a receita?** — ultrassonografia, 22% do total; se ela cair, o mês cai junto
 
-```
-dados/               -- 4 CSVs prontos para importar (fatos + dimensões + calendário)
-medidas.dax          -- 12 medidas DAX comentadas (KPIs, não faturado, órfãs, glosas)
-modelo-e-guia.md     -- modelo estrela, relacionamentos e passo a passo de montagem
-imagens/dashboard.png-- prévia do dashboard montado
-```
+## Como montei o modelo
 
-As medidas usam `CALCULATE`, `DIVIDE`, `FILTER`/`ISEMPTY` (para achar
-realizados sem cobrança) e `RELATED`/`ISBLANK` (para contar cobranças órfãs).
+Esquema estrela simples: dois fatos (`atendimentos_realizados`, `cobrancas`), dimensão de procedimentos e tabela de calendário. As 12 medidas DAX estão em [`medidas.dax`](medidas.dax), comentadas — as duas que mais me deram trabalho foram achar realizado sem cobrança (`FILTER` + `ISEMPTY`, porque não existe relacionamento que responda "quem ficou sem par") e contar cobrança órfã (`ISBLANK(RELATED(...))`, já que órfã por definição não tem pai no modelo).
 
-## Como montar o .pbix
+O passo a passo completo, com relacionamentos e valores de conferência, está em [`modelo-e-guia.md`](modelo-e-guia.md). Montar o `.pbix` leva uns 15 minutos no Power BI Desktop; os CSVs estão em `dados/`.
 
-Seguir o passo a passo em [`modelo-e-guia.md`](modelo-e-guia.md) — importar
-os CSVs, criar os relacionamentos, colar as medidas e montar a página
-seguindo a prévia. Leva cerca de 15 minutos no Power BI Desktop (gratuito).
+## Ressalva
 
-## Tecnologias
+A prévia acima é a referência visual do painel com os números reais da massa sintética. O arquivo `.pbix` não está no repositório ainda — quando eu fechar a montagem no Desktop, ele entra aqui.
 
-Power BI Desktop, DAX, modelagem dimensional (esquema estrela), CSV.
+---
 
-## Autor
-
-João Victor Rolim Fernandes — Dev e Analista de Processos e Dados, ADS em curso (UNIFAP), Juazeiro do Norte/CE.
-[LinkedIn](https://www.linkedin.com/in/jo%C3%A3o-victor-devfrontend/) · [GitHub](https://github.com/Jubit0)
+João Victor Rolim Fernandes · Juazeiro do Norte/CE · [LinkedIn](https://www.linkedin.com/in/jo%C3%A3o-victor-devfrontend/)
