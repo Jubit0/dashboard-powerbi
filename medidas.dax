@@ -1,0 +1,80 @@
+// ============================================================
+// Medidas DAX — dashboard de conciliação de faturamento
+// Colar em uma tabela de medidas (_Medidas) no Power BI Desktop.
+// ============================================================
+
+Atendimentos Realizados =
+COUNTROWS ( atendimentos_realizados )
+
+Valor Realizado =
+SUM ( atendimentos_realizados[valor] )
+
+Valor Cobrado =
+CALCULATE (
+    SUM ( cobrancas[valor_cobrado] ),
+    cobrancas[status] = "cobrado"
+)
+
+Valor Glosa =
+CALCULATE (
+    SUM ( cobrancas[valor_cobrado] ),
+    cobrancas[status] = "glosa"
+)
+
+Qtd Glosas =
+CALCULATE (
+    COUNTROWS ( cobrancas ),
+    cobrancas[status] = "glosa"
+)
+
+// Cobranças que têm atendimento correspondente (exclui órfãs)
+Cobrados com Par =
+CALCULATE (
+    COUNTROWS ( cobrancas ),
+    cobrancas[status] = "cobrado",
+    NOT ISBLANK ( RELATED ( atendimentos_realizados[id] ) )
+)
+
+Taxa de Cobranca % =
+DIVIDE ( [Cobrados com Par], [Atendimentos Realizados] )
+
+Recuperacao % =
+DIVIDE ( [Valor Cobrado], [Valor Realizado] )
+
+// Realizados sem nenhuma cobrança (receita não faturada)
+Nao Faturados Qtd =
+COUNTROWS (
+    FILTER (
+        atendimentos_realizados,
+        ISEMPTY (
+            FILTER (
+                cobrancas,
+                cobrancas[atendimento_id] = atendimentos_realizados[id]
+            )
+        )
+    )
+)
+
+Nao Faturado Valor =
+SUMX (
+    FILTER (
+        atendimentos_realizados,
+        ISEMPTY (
+            FILTER (
+                cobrancas,
+                cobrancas[atendimento_id] = atendimentos_realizados[id]
+            )
+        )
+    ),
+    atendimentos_realizados[valor]
+)
+
+// Cobranças sem atendimento correspondente
+Cobrancas Orfas Qtd =
+CALCULATE (
+    COUNTROWS ( cobrancas ),
+    ISBLANK ( RELATED ( atendimentos_realizados[id] ) )
+)
+
+Ticket Medio =
+DIVIDE ( [Valor Realizado], [Atendimentos Realizados] )

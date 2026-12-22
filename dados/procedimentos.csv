@@ -1,0 +1,7 @@
+codigo,descricao,valor_referencia
+P001,Consulta clínica,180
+P002,Exame laboratorial,95
+P003,Ultrassonografia,260
+P004,Raio-X,140
+P005,Fisioterapia (sessão),110
+P006,Eletrocardiograma,160
